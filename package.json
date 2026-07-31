@@ -1,0 +1,24 @@
+{
+  "name": "core3-mcp-presentation",
+  "version": "1.0.0",
+  "main": "presentation.md",
+  "scripts": {
+    "theme": "node build-theme.mjs",
+    "start": "PORT=8081 marp -s . --theme-set ./theme",
+    "preview": "marp -p ./presentation.md --theme-set ./theme",
+    "build": "marp ./presentation.md --theme-set ./theme -o index.html",
+    "pdf": "marp ./presentation.md --theme-set ./theme --pdf --allow-local-files -o core3-mcp-presentation.pdf"
+  },
+  "keywords": [
+    "core3",
+    "mcp",
+    "pre-mortem",
+    "web3-risk"
+  ],
+  "author": "",
+  "license": "ISC",
+  "description": "Marp deck: pre-mortem risk analysis for web3 with CORE3 MCP + Claude Code",
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.0.0"
+  }
+}

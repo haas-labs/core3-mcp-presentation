@@ -1,0 +1,228 @@
+/* @theme core3 */
+/*
+ * CORE3 deck theme.
+ * Tokens lifted from core3-frontend:
+ *   packages/ui-components/src/theme/styleSystem.ts   (colors, typography, radii)
+ *   packages/ui-components/src/fonts/fonts.ts          (PP Mori / Aeonik / JetBrains Mono)
+ *   packages/ui-components/src/utils/polRatingBandFills.ts (AAA-D rating band colors)
+ * The app is light-first (palette.mode is hardcoded 'light'), so this deck is cream + black
+ * + yellow to match what core3.io actually looks like.
+ *
+ * SOURCE FILE (theme-src/core3.css). Edit this, then run `npm run theme` to regenerate theme/core3.css with the
+ * fonts base64-embedded. Do not edit theme/core3.css by hand.
+ */
+
+@import 'default';
+
+__FONTS__
+
+:root {
+  /* core3-frontend light palette */
+  --c3-bg: #fffae6;
+  --c3-paper: #fffefa;
+  --c3-section: #f6f5ed;
+  --c3-card: #edebdb;
+  --c3-accent-bg: #f5f1d2;
+  --c3-text: #000000;
+  --c3-muted: #75716e;
+  --c3-divider: #e2dcd8;
+  --c3-primary: #ffee00;
+
+  /* status / rating bands */
+  --c3-green: #138b0d;
+  --c3-lime: #63c700;
+  --c3-yellow: #a07501;
+  --c3-orange: #e25919;
+  --c3-red: #da1515;
+
+  --c3-display: 'PP Mori', system-ui, sans-serif;
+  --c3-body: 'Aeonik', system-ui, sans-serif;
+  --c3-mono: 'JetBrains Mono', Consolas, Monaco, 'Courier New', monospace;
+}
+
+section {
+  background: var(--c3-bg);
+  color: var(--c3-text);
+  font-family: var(--c3-body);
+  font-size: 26px;
+  line-height: 1.5;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 64px 70px;
+  letter-spacing: 0;
+}
+
+/* Signature core3 warm radial glow, bottom-right (styleSystem.ts gradients) */
+section.lead {
+  text-align: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at bottom right, rgba(213, 252, 146, 0.4) 0%, rgba(255, 249, 183, 0.8) 25%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(135deg, #fffdea 0%, #faf7de 100%);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--c3-display);
+  font-weight: 600;
+  color: var(--c3-text);
+  margin: 0 0 0.5em;
+}
+h1 {
+  font-size: 2.1em;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.2em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 1em;
+  color: var(--c3-muted);
+  font-weight: 400;
+}
+
+strong {
+  font-weight: 700;
+}
+em {
+  font-style: italic;
+}
+
+a {
+  color: var(--c3-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c3-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+}
+
+/* Yellow marker rule under section headings, echoing the brand accent */
+section:not(.lead) > h2:first-child {
+  display: inline-block;
+  border-bottom: 6px solid var(--c3-primary);
+  padding-bottom: 6px;
+  margin-bottom: 0.7em;
+}
+
+ul,
+ol {
+  line-height: 1.5;
+}
+li::marker {
+  color: var(--c3-muted);
+}
+
+code {
+  font-family: var(--c3-mono);
+  background: var(--c3-accent-bg);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.88em;
+}
+pre {
+  background: var(--c3-paper);
+  border: 1px solid var(--c3-divider);
+  border-left: 6px solid var(--c3-primary);
+  border-radius: 4px;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+}
+
+blockquote {
+  font-family: var(--c3-body);
+  font-size: 1.05em;
+  color: var(--c3-text);
+  border: none;
+  border-left: 6px solid var(--c3-primary);
+  background: var(--c3-section);
+  border-radius: 0 4px 4px 0;
+  padding: 20px 28px;
+  margin: 0 0 0.6em;
+  font-style: normal;
+}
+blockquote::before,
+blockquote::after {
+  content: none;
+}
+/* On the glow slides a flat panel muddies the gradient — keep just the accent bar */
+section.lead blockquote {
+  background: transparent;
+  padding: 4px 0 4px 28px;
+}
+
+/* --- helpers --- */
+.cite,
+.src {
+  display: block;
+  font-size: 0.62em;
+  color: var(--c3-muted);
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.kicker {
+  font-size: 0.7em;
+  color: var(--c3-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.cols3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 28px;
+}
+.big {
+  font-family: var(--c3-display);
+  font-size: 2.6em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Score chips, using the frontend's badge text/tint pairs */
+.chip {
+  display: inline-block;
+  font-family: var(--c3-display);
+  font-size: 2.6em;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 12px;
+  padding: 10px 26px;
+}
+.chip-red {
+  color: var(--c3-red);
+  background: rgba(218, 21, 21, 0.1);
+}
+.chip-orange {
+  color: var(--c3-orange);
+  background: rgba(226, 89, 25, 0.1);
+}
+.chip-green {
+  color: var(--c3-green);
+  background: rgba(19, 139, 13, 0.1);
+}
+
+.flow {
+  font-family: var(--c3-display);
+  font-size: 1.1em;
+}
+
+/* Pagination + footer in muted brand grey */
+section::after {
+  color: var(--c3-muted);
+  font-family: var(--c3-body);
+  font-size: 0.5em;
+}

@@ -1,0 +1,641 @@
+<title>Portfolio pre-mortem — CORE3-grounded risk register</title>
+<style>
+  :root {
+    --bg:#fffae6; --paper:#fffefa; --card:#edebdb; --ink:#000000;
+    --ink-2:#3a3733; --muted:#75716e; --divider:#e2dcd8; --accent:#ffee00;
+    --sev-1:#e8897a; --sev-2:#d4553f; --sev-3:#a81212;
+    --chip-bg:#fffefa; --chip-br:#d8d3c4;
+    --stripe:#c9c3b0;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --font-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sp:clamp(1rem,2.5vw,1.75rem);
+    --maxw:78rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1a1712; --paper:#211d17; --card:#2a251d; --ink:#f7f3e8;
+      --ink-2:#ddd6c6; --muted:#a09a8c; --divider:#3a342a; --accent:#ffee00;
+      --sev-1:#8a3228; --sev-2:#cf5442; --sev-3:#ff9382;
+      --chip-bg:#2a251d; --chip-br:#463f33;
+      --stripe:#4a4335;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#1a1712; --paper:#211d17; --card:#2a251d; --ink:#f7f3e8;
+    --ink-2:#ddd6c6; --muted:#a09a8c; --divider:#3a342a; --accent:#ffee00;
+    --sev-1:#8a3228; --sev-2:#cf5442; --sev-3:#ff9382;
+    --chip-bg:#2a251d; --chip-br:#463f33;
+    --stripe:#4a4335;
+  }
+  :root[data-theme="light"] {
+    --bg:#fffae6; --paper:#fffefa; --card:#edebdb; --ink:#000000;
+    --ink-2:#3a3733; --muted:#75716e; --divider:#e2dcd8; --accent:#ffee00;
+    --sev-1:#e8897a; --sev-2:#d4553f; --sev-3:#a81212;
+    --chip-bg:#fffefa; --chip-br:#d8d3c4;
+    --stripe:#c9c3b0;
+  }
+
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-sans);
+         font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:var(--maxw); margin:0 auto; padding:var(--sp);
+          display:flex; flex-direction:column; gap:calc(var(--sp)*1.6); }
+  h1,h2,h3 { text-wrap:balance; margin:0; line-height:1.15; letter-spacing:-0.02em; }
+  h1 { font-size:clamp(1.9rem,4.4vw,3rem); font-weight:700; }
+  h2 { font-size:clamp(1.15rem,2.2vw,1.45rem); font-weight:650; }
+  h3 { font-size:1rem; font-weight:650; }
+  p { margin:0; }
+  a { color:inherit; }
+  :focus-visible { outline:2px solid var(--sev-2); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+
+  .eyebrow { font-size:.72rem; font-weight:650; letter-spacing:.13em; text-transform:uppercase;
+             color:var(--muted); }
+  .sect { display:flex; flex-direction:column; gap:.9rem; }
+  .sect > .eyebrow { padding-bottom:.5rem; border-bottom:1px solid var(--divider); }
+
+  /* masthead */
+  .mast { display:flex; flex-direction:column; gap:.85rem;
+          border-bottom:3px solid var(--ink); padding-bottom:1.1rem; }
+  .scope { font-family:var(--font-mono); font-size:.83rem; color:var(--ink-2);
+           display:flex; flex-wrap:wrap; gap:.35rem .75rem; }
+  .scope span::after { content:"·"; margin-left:.75rem; color:var(--muted); }
+  .scope span:last-child::after { content:""; }
+  .badges { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .badge { font-size:.74rem; font-weight:600; padding:.32rem .6rem; border-radius:2px;
+           border:1px solid var(--chip-br); background:var(--chip-bg); color:var(--ink-2); }
+  .badge.key { border-color:var(--ink); background:var(--accent); color:#000; }
+
+  /* narrative */
+  .story { background:var(--paper); border:1px solid var(--divider);
+           border-left:4px solid var(--ink); padding:calc(var(--sp)*.95);
+           display:flex; flex-direction:column; gap:.85rem; }
+  .story p { font-family:var(--font-serif); font-size:1.045rem; line-height:1.62;
+             max-width:66ch; color:var(--ink-2); }
+  .story p.lead { font-size:1.12rem; color:var(--ink); }
+  .story .date { font-family:var(--font-mono); font-weight:700; color:var(--ink);
+                 font-size:.95rem; letter-spacing:.02em; }
+  blockquote { margin:0; padding:.75rem 0 .75rem 1rem; border-left:2px solid var(--stripe);
+               font-family:var(--font-serif); font-style:italic; color:var(--muted);
+               font-size:.95rem; max-width:62ch; }
+  blockquote cite { display:block; margin-top:.5rem; font-style:normal;
+                    font-family:var(--font-sans); font-size:.76rem; letter-spacing:.02em; }
+  .yours { background:var(--card); border:1px dashed var(--sev-2); padding:.8rem .95rem; }
+  .yours .eyebrow { color:var(--sev-2); display:block; margin-bottom:.3rem; }
+  .yours p { font-family:var(--font-sans); font-size:.95rem; max-width:64ch; }
+  .inf { font-family:var(--font-sans); font-size:.72rem; color:var(--muted);
+         border:1px solid var(--chip-br); padding:.05rem .3rem; border-radius:2px;
+         white-space:nowrap; vertical-align:.08em; }
+
+  /* tiles */
+  .tiles { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); }
+  .tile { background:var(--paper); border:1px solid var(--divider); padding:.85rem;
+          display:flex; flex-direction:column; gap:.2rem; }
+  .tile .n { font-family:var(--font-mono); font-size:2rem; font-weight:700;
+             font-variant-numeric:tabular-nums; line-height:1.05; letter-spacing:-.03em; }
+  .tile .l { font-size:.78rem; color:var(--muted); line-height:1.35; }
+  .tile.warn { border-left:4px solid var(--sev-3); }
+  .tile.warn .n { color:var(--sev-3); }
+
+  /* allocation bar */
+  .alloc { display:flex; gap:2px; height:2.6rem; }
+  .alloc div { display:flex; align-items:center; justify-content:center;
+               font-family:var(--font-mono); font-size:.74rem; font-weight:700;
+               overflow:hidden; white-space:nowrap; }
+  .a-ok { background:var(--card); color:var(--ink-2); border:1px solid var(--divider); }
+  .a-un { background:var(--stripe); color:var(--ink); }
+  .a-bad { background:var(--sev-2); color:#fff; }
+  :root[data-theme="dark"] .a-bad, :root:not([data-theme="light"]) .a-bad { color:#1a1712; }
+  .alloc-key { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.78rem; color:var(--muted); }
+  .alloc-key i { display:inline-block; width:.7rem; height:.7rem; margin-right:.35rem;
+                 vertical-align:.02em; border:1px solid var(--divider); }
+
+  /* entity cards */
+  .cards { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr)); }
+  .card { background:var(--paper); border:1px solid var(--divider); padding:.85rem;
+          display:flex; flex-direction:column; gap:.55rem; }
+  .card.sev3 { border-left:4px solid var(--sev-3); }
+  .card.sev2 { border-left:4px solid var(--sev-2); }
+  .card.sev1 { border-left:4px solid var(--sev-1); }
+  .card-top { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+  .card-top b { font-size:1.02rem; }
+  .wt { font-family:var(--font-mono); font-weight:700; font-variant-numeric:tabular-nums; }
+  .chips { display:flex; flex-wrap:wrap; gap:.3rem; }
+  .chip { font-size:.7rem; font-weight:600; padding:.16rem .45rem; border-radius:2px;
+          border:1px solid var(--chip-br); background:var(--chip-bg); color:var(--ink-2); }
+  .chip.cls { border-style:dashed; }
+  .scores { display:flex; flex-direction:column; gap:.22rem; font-size:.83rem; }
+  .scores div { display:flex; justify-content:space-between; gap:.5rem;
+                border-bottom:1px dotted var(--divider); padding-bottom:.16rem; }
+  .scores span:first-child { color:var(--muted); }
+  .scores b { font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  .scores b.zero { color:var(--sev-3); }
+  .nr { color:var(--muted); text-decoration:line-through; font-family:var(--font-mono);
+        font-weight:400; font-size:.8rem; }
+  .modes { font-family:var(--font-mono); font-size:.75rem; color:var(--muted); }
+
+  /* table */
+  .scroll { overflow-x:auto; border:1px solid var(--divider); background:var(--paper); }
+  table { border-collapse:collapse; width:100%; min-width:60rem; font-size:.85rem; }
+  th,td { text-align:left; padding:.55rem .65rem; border-bottom:1px solid var(--divider);
+          vertical-align:top; }
+  thead th { background:var(--card); font-size:.72rem; letter-spacing:.08em;
+             text-transform:uppercase; color:var(--ink-2); position:sticky; top:0; }
+  tbody tr:last-child td { border-bottom:none; }
+  td.id { font-family:var(--font-mono); font-weight:700; white-space:nowrap; }
+  td.ev { font-family:var(--font-mono); font-size:.76rem; color:var(--muted); }
+  .lvl { display:inline-flex; align-items:center; gap:.35rem; font-weight:650;
+         font-size:.78rem; white-space:nowrap; }
+  .lvl i { width:.62rem; height:.62rem; border-radius:1px; flex:none; }
+  .l3 i { background:var(--sev-3); } .l2 i { background:var(--sev-2); } .l1 i { background:var(--sev-1); }
+  .imp { font-family:var(--font-mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .yes { font-weight:700; } .no { color:var(--muted); }
+
+  /* matrix */
+  .mx { display:grid; grid-template-columns:auto repeat(3,1fr); gap:2px; font-size:.8rem; }
+  .mx > div { padding:.6rem; }
+  .mx .hd { background:var(--card); font-weight:650; font-size:.72rem;
+            text-transform:uppercase; letter-spacing:.07em; color:var(--ink-2); }
+  .mx .rh { background:var(--card); font-weight:650; display:flex; align-items:center; }
+  .mx .cell { background:var(--paper); border:1px solid var(--divider); min-height:3.2rem;
+              font-family:var(--font-mono); font-weight:700; display:flex;
+              align-items:center; flex-wrap:wrap; gap:.3rem; }
+  .mx .cell.f3 { border-color:var(--sev-3); border-width:2px; }
+  .mx .cell.f2 { border-color:var(--sev-2); }
+  .mx .cell.empty { color:var(--muted); font-weight:400; font-family:var(--font-sans);
+                    font-size:.76rem; background:transparent; border-style:dashed; }
+
+  /* fix list */
+  .fixes { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); }
+  .horizon { background:var(--paper); border:1px solid var(--divider); padding:.85rem;
+             display:flex; flex-direction:column; gap:.6rem; }
+  .horizon h3 { display:flex; justify-content:space-between; align-items:baseline; }
+  .horizon h3 em { font-style:normal; font-family:var(--font-mono); font-size:.75rem;
+                   color:var(--muted); }
+  .horizon ol { margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:.55rem;
+                font-size:.87rem; }
+  .horizon li::marker { font-family:var(--font-mono); color:var(--muted); }
+  .horizon li b { font-family:var(--font-mono); font-size:.74rem; color:var(--muted);
+                  display:block; }
+  .owner { display:inline-block; min-width:6.5rem; border-bottom:1px solid var(--stripe);
+           margin-left:.3rem; }
+
+  /* footer */
+  .method { background:var(--card); border:1px solid var(--divider); padding:calc(var(--sp)*.9);
+            display:flex; flex-direction:column; gap:.8rem; font-size:.86rem; color:var(--ink-2); }
+  .method ul { margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:.4rem; }
+  .method .legend { font-family:var(--font-mono); font-size:.78rem; }
+  .disc { font-size:.78rem; color:var(--muted); border-top:1px solid var(--stripe); padding-top:.7rem; }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="eyebrow">Pre-mortem · CORE3-grounded risk register</div>
+    <h1>How this fund lost roughly half.</h1>
+    <div class="scope">
+      <span>31 July 2026</span><span>Fund / client assets</span><span>Multisig or MPC</span>
+      <span>Disaster defined: ~half gone</span><span>Fast CORE3 pull</span>
+    </div>
+    <div class="badges">
+      <span class="badge key">Percentages only — no balances or addresses recorded</span>
+      <span class="badge">Data-backed = CORE3 field cited</span>
+      <span class="badge">Inferred = no CORE3 coverage</span>
+      <span class="badge">Weights as supplied</span>
+    </div>
+  </header>
+
+  <section class="sect">
+    <div class="eyebrow">1 — The disaster</div>
+    <div class="story">
+      <blockquote>
+        Imagine that we are a year into the future. We implemented the plan as it now exists.
+        The outcome was a disaster. Please take 5 to 10 minutes to write a brief history of
+        that disaster.
+        <cite>The pre-mortem, devised by Gary Klein; quoted in Daniel Kahneman,
+        <em>Thinking, Fast and Slow</em> (2011), Ch. 24</cite>
+      </blockquote>
+
+      <p class="lead"><span class="date">July 2027.</span> The cover renewal notice went to an
+      inbox nobody owned. It was a small thing: the Nexus Mutual policy on the ETH position had a
+      renewal window, the quote came back higher than last year, and the decision needed two
+      signers. One was travelling. The thread went quiet. <span class="inf">inferred</span></p>
+
+      <p>Six weeks later the ETH/BTC drawdown started. The WBTC collateral in the Sky vault
+      crossed its liquidation threshold on a Sunday, and the DAI debt was called. Topping up
+      needed the same two signatures — proposed at 02:40, co-signed at 11:15. By then the vault
+      had been liquidated at penalty.</p>
+
+      <p>The long tail didn't help. DOGE, SHIB, PEPE, PUBLIC and SLERF were quoted, but nothing
+      absorbed size. Roughly half the fund was gone, and the insurance that was supposed to cover
+      the largest position had expired in March.</p>
+
+      <div class="yours">
+        <span class="eyebrow">The ending you named</span>
+        <p>The tail never announced itself. Through late 2026 the five positions kept printing
+        quotes, and the quotes were what the fund reported. That was the mechanism — not a hack,
+        not a rug: <strong>a valuation that was real on screen and unrealisable at size.</strong></p>
+      </div>
+
+      <p>SLERF thinned first. The book that had carried it was one market maker deep, and when
+      that desk stepped back there was still a price — just nothing behind it. PUBLIC followed,
+      with the added problem that nobody on the team could say what the protocol shipped that
+      quarter; its operational score had been 45 out of 100 the whole time. PEPE and DOGE held
+      quotes longest, which was the trap: they looked like the liquid part of the tail, so they
+      were carried at full mark.</p>
+
+      <p>Then a client asked for a redemption. Not a large one. To fund it the tail had to be
+      sold, and selling revealed the gap between the quoted mark and the bid. The redemption was
+      met at the marked price, because that was what the client had been told they owned. The
+      shortfall stayed in the fund, and it landed on the clients who hadn't redeemed. The second
+      and third requests arrived within a fortnight, each one crystallising more of the same loss
+      onto a shrinking base. <span class="inf">inferred</span></p>
+
+      <p><strong>The tail alone didn't halve the fund. The tail plus a leveraged 20% plus no cover
+      renewal did.</strong> Which is the finding worth sitting with: the ending you named cannot,
+      by itself, produce the disaster you defined. Twenty percent going to zero is a twenty
+      percent loss. Getting to "roughly half gone" needs the 80% you did <em>not</em> name.</p>
+
+      <p><strong>The branch you didn't pick.</strong> Nexus Mutual has no CORE3 coverage — not a
+      low score, no score. It is the only entity here that is simultaneously unrated,
+      load-bearing for the largest position, and a <em>control</em> rather than an asset, which
+      means it never shows up in a routine exposure review. If that cover is scope-limited,
+      lapsed or slow to pay, the 60% is unhedged and you find out at the moment you need it.</p>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">2 — Verdict</div>
+    <div class="tiles">
+      <div class="tile"><span class="n">10</span><span class="l">entities assessed across
+        3 classes</span></div>
+      <div class="tile"><span class="n">80%</span><span class="l">of weight has a data-backed
+        asset score</span></div>
+      <div class="tile warn"><span class="n">4</span><span class="l">entities with a security
+        score of 0 (higher is better)</span></div>
+      <div class="tile"><span class="n">0</span><span class="l">red flags on record — an empty
+        finding, not a clean bill</span></div>
+      <div class="tile warn"><span class="n">10<small>/14</small></span><span class="l">register
+        rows are operational or governance</span></div>
+      <div class="tile"><span class="n">D</span><span class="l">dominant failure class:
+        governance &amp; process</span></div>
+    </div>
+
+    <div class="alloc" role="img" aria-label="Allocation by score quality: 60 percent ETH scored, 20 percent WBTC unrated, 20 percent tail with security score 0 to 10">
+      <div class="a-ok" style="flex:60">ETH 60%</div>
+      <div class="a-un" style="flex:20">WBTC 20%</div>
+      <div class="a-bad" style="flex:20">tail 20%</div>
+    </div>
+    <div class="alloc-key">
+      <span><i style="background:var(--card)"></i>Scored, security ≥ 90</span>
+      <span><i style="background:var(--stripe)"></i>No CORE3 coverage</span>
+      <span><i style="background:var(--sev-2)"></i>Security 0–10 (higher is better)</span>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">3 — Per-entity grid</div>
+    <div class="cards">
+
+      <div class="card sev2">
+        <div class="card-top"><b>ETH</b><span class="wt">60%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b>96 / 100</b></div>
+          <div><span>operational · higher is better</span><b>41 / 100</b></div>
+        </div>
+        <div class="modes">H2 · H1 — hedge unverifiable, see Nexus Mutual</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>Nexus Mutual</b><span class="wt">covers 60%</span></div>
+        <div class="chips"><span class="chip cls">Cover</span><span class="chip">Inferred</span></div>
+        <div class="scores">
+          <div><span>security</span><span class="nr">not reported</span></div>
+          <div><span>operational</span><span class="nr">not reported</span></div>
+        </div>
+        <div class="modes">B7 — <code>not_found</code> ×2; a control, not an asset</div>
+      </div>
+
+      <div class="card sev2">
+        <div class="card-top"><b>Sky vault</b><span class="wt">20%</span></div>
+        <div class="chips"><span class="chip cls">DeFi</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b>89.95 / 100</b></div>
+          <div><span>operational · higher is better</span><b class="zero">30.34 / 100</b></div>
+        </div>
+        <div class="modes">E5 · E1 — weakest populated score, carries the leverage</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>WBTC</b><span class="wt">20%</span></div>
+        <div class="chips"><span class="chip cls">Asset · collateral</span>
+          <span class="chip">Inferred</span></div>
+        <div class="scores">
+          <div><span>security</span><span class="nr">not reported</span></div>
+          <div><span>operational</span><span class="nr">not reported</span></div>
+        </div>
+        <div class="modes">H2 · E5 — <code>not_found</code> ×2</div>
+      </div>
+
+      <div class="card sev1">
+        <div class="card-top"><b>DAI</b><span class="wt">debt</span></div>
+        <div class="chips"><span class="chip cls">Liability</span>
+          <span class="chip">No coverage</span></div>
+        <div class="scores">
+          <div><span>resolution</span><span class="nr">ambiguous</span></div>
+        </div>
+        <div class="modes">B7 — sole match was a different entity; discarded</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>DOGE</b><span class="wt">5%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b class="zero">0 / 100</b></div>
+          <div><span>operational · higher is better</span><b>23 / 100</b></div>
+        </div>
+        <div class="modes">F3 · E7</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>SHIB</b><span class="wt">5%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b class="zero">10 / 100</b></div>
+          <div><span>operational · higher is better</span><b>25 / 100</b></div>
+        </div>
+        <div class="modes">E7 — thin external coverage</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>PEPE</b><span class="wt">~3.3%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b class="zero">0 / 100</b></div>
+          <div><span>operational · higher is better</span><b>34 / 100</b></div>
+        </div>
+        <div class="modes">F3 · E7</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>PUBLIC</b><span class="wt">~3.3%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b class="zero">0 / 100</b></div>
+          <div><span>operational · higher is better</span><b>45 / 100</b></div>
+        </div>
+        <div class="modes">E7 · H3</div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>SLERF</b><span class="wt">~3.3%</span></div>
+        <div class="chips"><span class="chip cls">Asset</span><span class="chip">Data-backed</span>
+          <span class="chip">no flags on record</span></div>
+        <div class="scores">
+          <div><span>security · higher is better</span><b class="zero">0 / 100</b></div>
+          <div><span>operational · higher is better</span><b>27 / 100</b></div>
+        </div>
+        <div class="modes">E7 · H3 · F3 — slug <code>slerf-2</code></div>
+      </div>
+
+      <div class="card sev3">
+        <div class="card-top"><b>Fiat / redemption rail</b><span class="wt">all</span></div>
+        <div class="chips"><span class="chip cls">Venue</span><span class="chip">Inferred</span></div>
+        <div class="scores">
+          <div><span>no entity supplied</span><span class="nr">not assessed</span></div>
+        </div>
+        <div class="modes">B4 — every redemption passes through it</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">4 — Failure-mode register</div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Entity</th><th>Mechanism</th><th>Likelihood</th><th>Impact</th>
+          <th>Reachable today</th><th>Mitigation</th><th>Evidence</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="id">E7</td><td>SLERF, PUBLIC</td>
+            <td>Quoted mark exceeds realisable bid; book is one market maker deep</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">5–25%</td>
+            <td class="yes">Yes</td>
+            <td>Apply an illiquidity haircut to tail marks based on tested depth, not last price</td>
+            <td class="ev">slerf-2 sec 0, ops 27; publicai sec 0, ops 45</td></tr>
+
+          <tr><td class="id">D9</td><td>Fund</td>
+            <td>No independent reconciliation of reported marks against realisable depth</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Assign monthly mark verification to someone who does not set the marks</td>
+            <td class="ev">inferred — no CORE3 data</td></tr>
+
+          <tr><td class="id">B7</td><td>Nexus Mutual</td>
+            <td>Cover lapsed, scope-excluded or slow to pay; the hedge is notional</td>
+            <td><span class="lvl l2"><i></i>Medium</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Pull the policy: expiry date, named perils, exclusions, payout precedent</td>
+            <td class="ev">inferred — not_found ×2</td></tr>
+
+          <tr><td class="id">E5</td><td>Sky vault</td>
+            <td>WBTC collateral liquidated on a correlated ETH/BTC drawdown</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">5–25%</td>
+            <td class="yes">Yes</td>
+            <td>Set a hard LTV ceiling below the liquidation band and alert on approach</td>
+            <td class="ev">sky ops 30.34</td></tr>
+
+          <tr><td class="id">D5</td><td>Fund</td>
+            <td>Collateral top-ups and new destinations have no fast second-approval path</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Define an out-of-hours signing rota with a named backup per signer</td>
+            <td class="ev">assumed, unconfirmed</td></tr>
+
+          <tr><td class="id">D2</td><td>Fund</td>
+            <td>Proposer, approver and executor are not separated roles</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Separate the three roles in writing and enforce in the signing policy</td>
+            <td class="ev">assumed, unconfirmed</td></tr>
+
+          <tr><td class="id">A4</td><td>Multisig</td>
+            <td>m-of-n is theatre — signer latency defeats the threshold under time pressure</td>
+            <td><span class="lvl l2"><i></i>Medium</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Test a signing drill against a 60-minute clock; record who was unreachable</td>
+            <td class="ev">assumed, unconfirmed</td></tr>
+
+          <tr><td class="id">H2</td><td>ETH + WBTC</td>
+            <td>80% in two correlated assets, and the tail correlates with both</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="no">No</td>
+            <td>Structural — feed to tripwires rather than a this-week fix</td>
+            <td class="ev">weights; ethereum sec 96; WBTC inferred</td></tr>
+
+          <tr><td class="id">H3</td><td>PUBLIC, SLERF</td>
+            <td>Positions held with no stated thesis anyone can articulate</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">5–25%</td>
+            <td class="yes">Yes</td>
+            <td>Write one sentence of thesis per position, or exit it this quarter</td>
+            <td class="ev">thin external coverage; publicai ops 45</td></tr>
+
+          <tr><td class="id">B4</td><td>Fiat rail</td>
+            <td>No exchange or custodian named — the redemption path is unassessed</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Name the venue, then score it for security and solvency before the next redemption</td>
+            <td class="ev">no entity supplied</td></tr>
+
+          <tr><td class="id">D1</td><td>Fund</td>
+            <td>No written policy on tail sizing or how illiquid positions are marked</td>
+            <td><span class="lvl l3"><i></i>High</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Draft a one-page policy: max tail weight, mark methodology, who signs off</td>
+            <td class="ev">assumed, unconfirmed</td></tr>
+
+          <tr><td class="id">F3</td><td>DOGE, PEPE, SLERF</td>
+            <td>No audit or bug bounty on record for the token contracts</td>
+            <td><span class="lvl l2"><i></i>Medium</span></td><td class="imp">5–25%</td>
+            <td class="no">No</td>
+            <td>Structural — cap position size instead of trying to fix the asset</td>
+            <td class="ev">security 0 on all three</td></tr>
+
+          <tr><td class="id">E1</td><td>Sky vault</td>
+            <td>Governance can change vault parameters under an open position</td>
+            <td><span class="lvl l2"><i></i>Medium</span></td><td class="imp">5–25%</td>
+            <td class="no">No</td>
+            <td>Structural — subscribe to governance notices; tripwire on parameter votes</td>
+            <td class="ev">sky ops 30.34</td></tr>
+
+          <tr><td class="id">H1</td><td>Portfolio</td>
+            <td>"Insured and diversified" reads as coherent but is unverified</td>
+            <td><span class="lvl l2"><i></i>Medium</span></td><td class="imp">&gt;25%</td>
+            <td class="yes">Yes</td>
+            <td>Require evidence for each claimed control before it counts as mitigation</td>
+            <td class="ev">4 of 10 entities sec 0; 2 unrated</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">5 — Likelihood × impact</div>
+    <div class="mx">
+      <div class="hd"></div><div class="hd">Impact &lt; 5%</div><div class="hd">Impact 5–25%</div>
+      <div class="hd">Impact &gt; 25%</div>
+
+      <div class="rh">High</div>
+      <div class="cell empty">none</div>
+      <div class="cell f2">E7 · H3</div>
+      <div class="cell f3">D9 · D5 · D2 · H2 · B4 · D1</div>
+
+      <div class="rh">Medium</div>
+      <div class="cell empty">none</div>
+      <div class="cell f2">F3 · E1</div>
+      <div class="cell f3">B7 · A4 · H1</div>
+
+      <div class="rh">Low</div>
+      <div class="cell empty">none</div>
+      <div class="cell empty">none</div>
+      <div class="cell empty">none</div>
+    </div>
+    <p style="font-size:.83rem;color:var(--muted);max-width:64ch">Nothing in this register rates
+      Low. That is itself a finding — every mode surfaced is either live now or needs only a
+      common market condition.</p>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">6 — Fix list · reachable today only</div>
+    <div class="fixes">
+      <div class="horizon">
+        <h3>This week <em>3</em></h3>
+        <ol>
+          <li><b>B7 · Nexus Mutual</b>Pull the policy and confirm expiry, named perils and
+            exclusions. Owner:<span class="owner"></span></li>
+          <li><b>D5 · signing path</b>Name a backup signer per seat and an out-of-hours rota.
+            Owner:<span class="owner"></span></li>
+          <li><b>E5 · Sky vault</b>Set an LTV ceiling below the liquidation band, with alerting.
+            Owner:<span class="owner"></span></li>
+        </ol>
+      </div>
+      <div class="horizon">
+        <h3>This month <em>4</em></h3>
+        <ol>
+          <li><b>D9 · marks</b>Assign mark verification to someone who does not set the marks.
+            Owner:<span class="owner"></span></li>
+          <li><b>E7 · tail</b>Test realisable depth on SLERF and PUBLIC; apply haircuts.
+            Owner:<span class="owner"></span></li>
+          <li><b>D2 · roles</b>Separate proposer, approver and executor in writing.
+            Owner:<span class="owner"></span></li>
+          <li><b>A4 · drill</b>Run a 60-minute signing drill and record who was unreachable.
+            Owner:<span class="owner"></span></li>
+        </ol>
+      </div>
+      <div class="horizon">
+        <h3>This quarter <em>3</em></h3>
+        <ol>
+          <li><b>D1 · policy</b>One page: max tail weight, mark methodology, sign-off.
+            Owner:<span class="owner"></span></li>
+          <li><b>B4 · rail</b>Name the fiat venue and score it before the next redemption.
+            Owner:<span class="owner"></span></li>
+          <li><b>H3 · thesis</b>One sentence per position, or exit it.
+            Owner:<span class="owner"></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="eyebrow">7 — Coverage gaps &amp; method</div>
+    <div class="method">
+      <div>
+        <h3>What CORE3 did not have</h3>
+        <ul>
+          <li><strong>Nexus Mutual</strong> — <code>not_found</code> on both "Nexus Mutual" and
+            "NXM". The control covering 60% of the book is unrated.</li>
+          <li><strong>WBTC</strong> — <code>not_found</code> on both "Wrapped Bitcoin" and "WBTC".</li>
+          <li><strong>DAI</strong> — resolved <em>ambiguous</em>; the only match was a different
+            entity, so it was discarded rather than scored. Stablecoin issuers are largely
+            unindexed.</li>
+          <li><strong>Fiat / redemption rail</strong> — no venue was supplied, so none was scored.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How to read the numbers</h3>
+        <p class="legend">Category scores (security, operational): 0–100, <strong>higher is
+          better</strong>. PoL: 0–100, <strong>lower is safer</strong> — not used on this page.</p>
+        <p>No portfolio-level score appears here. CORE3 rates entities, not portfolios; a
+          weight-averaged score would be invented. Coverage and exposure are reported instead.</p>
+        <p>The four security zeros were checked against peers before being reported as findings —
+          that field is populated for <code>ethereum</code> (96) and <code>sky</code> (89.95), so
+          the zeros are real, not missing data. "No flags on record" is an empty result, not a
+          clean bill of health.</p>
+      </div>
+      <div>
+        <h3>Why the weighting</h3>
+        <p>Ten of fourteen register rows sit in the operational and governance classes because
+          that is where the losses are: Hacken's Q2 2026 report attributes <strong>88.3%</strong>
+          of value lost to operational failures — keys, signers, infrastructure — against
+          <strong>~11%</strong> from smart-contract bugs, despite bugs appearing in 44 of 67
+          incidents. Frequent is not the same as expensive.</p>
+        <p>Governance rows are marked <em>assumed, unconfirmed</em>: the signer and approval
+          questions went unanswered, so the pessimistic case was adopted.</p>
+      </div>
+      <p class="disc">Method: the pre-mortem, devised by Gary Klein and popularised by Daniel
+        Kahneman in <em>Thinking, Fast and Slow</em> (2011), Ch. 24. Risk analysis on available
+        data — not financial, legal or tax advice. Generated 31 July 2026 from live CORE3 MCP data
+        via the <code>pre-mortem-analysis</code> skill.</p>
+    </div>
+  </section>
+
+</div>
