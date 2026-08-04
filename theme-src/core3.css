@@ -220,6 +220,41 @@ section.lead blockquote {
   font-size: 1.1em;
 }
 
+/* Direct questions to the room — sized to be read out, not skimmed */
+.ask {
+  display: block;
+  font-family: var(--c3-display);
+  font-weight: 600;
+  font-size: 1.45em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--c3-text);
+  border-left: 6px solid var(--c3-primary);
+  padding-left: 20px;
+  margin-top: 28px;
+}
+
+/* Closing QR. The SVG is inverted (white modules on black) and carries its own
+   quiet zone, so it needs no backing plate — just size and centre it. */
+.qr {
+  display: block;
+  width: 210px;
+  height: 210px;
+  margin: 20px auto 14px;
+  border-radius: 8px;
+}
+.qr-cta {
+  display: block;
+  font-family: var(--c3-display);
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: var(--c3-text);
+}
+.qr-cta .kicker {
+  display: block;
+  margin-top: 6px;
+}
+
 /* Pagination + footer in muted brand grey */
 section::after {
   color: var(--c3-muted);

@@ -34,6 +34,55 @@ to fix the second half.
 
 ---
 
+## zondacrypto
+
+Once **Poland's largest crypto exchange.** Then: withdrawals froze, the Estonian regulator suspended its licence, and tens of thousands of users are still trying to get their money back.
+
+<div class="cols">
+<div>
+
+<span class="ask">Have you used it?</span>
+
+</div>
+<div>
+
+<span class="ask">Did you know about the risks?</span>
+
+</div>
+</div>
+
+<span class="kicker">show of hands</span>
+
+<!--
+Actually stop and wait for the hands. Two questions, two counts. The gap between
+them is the whole talk: plenty of people used it, almost nobody checked it first.
+Don't reveal the scores yet — that comes later, after we've built the argument.
+-->
+
+---
+
+## We're here to help you be more risk aware
+
+The signal was public and free. Nobody had a habit that made them look.
+
+So we gave the habit to the tool you already talk to:
+
+**Connect your Claude to the CORE3 risk scoring system.**
+
+```
+claude mcp add --transport http core3 https://api.core3.io/v1/mcp
+```
+
+Then ask it before you move money — not after.
+
+<!--
+This is the promise of the talk in one slide, planted early so everything after it
+has somewhere to land. The same command reappears later with the full tool list —
+here it's just proof that the barrier to entry is one line.
+-->
+
+---
+
 ## What is CORE3
 
 A **risk dashboard for web3** — Crypto Organisation of Regulatory Elaboration.
@@ -234,7 +283,7 @@ exactly the two that were sitting at zero on the next slide.
 
 ## The score was there the whole time
 
-**zondacrypto** — once Poland's largest exchange — on CORE3, every day it has been scored:
+Back to **zondacrypto.** This is what CORE3 showed, every day it was scored — before the freeze:
 
 <div class="cols3">
 <div>
@@ -262,7 +311,7 @@ security
 
 <span class="kicker">category scores, 0–100, higher is better</span>
 
-Flat. Never moved. Then it collapsed — withdrawals froze, the Estonian regulator suspended its licence, and tens of thousands of users are still trying to recover funds.
+Flat. Never moved. Then it collapsed.
 
 **Nobody had to predict it. They had to look.**
 
@@ -366,6 +415,10 @@ With CORE3 MCP they also get the missing half — **counterparty risk**: is this
 # Post-mortems are written by the people who already lost the money.
 
 ## Run the pre-mortem instead.
+
+<img class="qr" src="images/qr.svg" alt="QR code linking to the project repo">
+
+<span class="qr-cta">Scan it, connect CORE3, and let your Claude check the risk with you.<span class="kicker">the deck, the skill, and the one-line setup</span></span>
 
 ---
 
